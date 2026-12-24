@@ -43,8 +43,11 @@ const STEPS: { key: KioskStep; label: string }[] = [
 ];
 
 export default function KioskPage() {
+  const hydrated = useSuaraDaftarStore((s) => s.hydrated);
   const consentGiven = useSuaraDaftarStore((s) => s.consentGiven);
+  const consentAccepted = useSuaraDaftarStore((s) => s.consentAccepted);
   const setConsentItem = useSuaraDaftarStore((s) => s.setConsentItem);
+  const acceptConsent = useSuaraDaftarStore((s) => s.acceptConsent);
   const accessibility = useSuaraDaftarStore((s) => s.accessibility);
   const setProfile = useSuaraDaftarStore((s) => s.setProfile);
   const toggleSpeechRate = useSuaraDaftarStore((s) => s.toggleSpeechRate);
@@ -76,10 +79,12 @@ export default function KioskPage() {
 
   const startTimeRef = useRef<number>(0);
   const stopRecRef = useRef<(() => void) | null>(null);
+  const activePatientRef = useRef<PatientCard | null>(null);
+  const handleUtteranceRef = useRef<(u: string, c?: number) => void>(() => {});
   const kbBufferRef = useRef("");
   const kbTimeRef = useRef(0);
 
-  const hasConsented = consentGiven[0] && consentGiven[1];
+  const canAcceptConsent = consentGiven[0] && consentGiven[1];
 
   const notify = useCallback((msg: string) => {
     setToast(msg);
@@ -122,7 +127,7 @@ export default function KioskPage() {
         patientInitials: patient.initials,
         patientName: patient.displayName,
         cardCode: patient.cardCode,
-        cardVerified: cardScanned || true,
+        cardVerified: cardScanned,
         patientAge: patient.age,
         profile: accessibility.profile,
         transcript: utterance,
@@ -169,7 +174,7 @@ export default function KioskPage() {
         setTranscript(r.transcript);
         if (r.isFinal) {
           setIsListening(false);
-          handleUtterance(r.transcript, r.confidence);
+          handleUtteranceRef.current(r.transcript, r.confidence);
         }
       },
       onError: (msg) => {
@@ -178,8 +183,7 @@ export default function KioskPage() {
       },
       onEnd: () => setIsListening(false),
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activePatient, lexicon, retryCount]);
+  }, [notify]);
 
   const handleFail = useCallback(
     (patient: PatientCard, utterance: string, currentRetries: number) => {
@@ -235,7 +239,8 @@ export default function KioskPage() {
 
   const handleUtterance = useCallback(
     (utterance: string, asrConfidence = 1) => {
-      if (!activePatient) return;
+      const patient = activePatientRef.current ?? activePatient;
+      if (!patient) return;
       const trimmed = utterance.trim();
       if (!trimmed) {
         notify("Silakan ucapkan atau ketik keluhan terlebih dahulu.");
@@ -244,18 +249,18 @@ export default function KioskPage() {
       setTranscript(trimmed);
       const res = analyzeComplaint(trimmed, {
         regionalLexicon: lexicon,
-        patientAge: activePatient.age,
+        patientAge: patient.age,
         asrConfidence,
       });
 
       if (!res) {
-        handleFail(activePatient, trimmed, retryCount);
+        handleFail(patient, trimmed, retryCount);
         return;
       }
 
       setAnalysis(res);
       if (res.isRedFlag) {
-        issueFinalTicket(activePatient, res, trimmed, "red_flag", retryCount);
+        issueFinalTicket(patient, res, trimmed, "red_flag", retryCount);
         return;
       }
 
@@ -264,7 +269,7 @@ export default function KioskPage() {
         res.confidence < 0.75 ? " Saya kurang yakin." : "";
       speak(
         `Saya dengar: ${res.keywords.join(", ")}.${lowConfNote} Apakah benar?`,
-        () => startConfirmVoice(activePatient, res, trimmed)
+        () => startConfirmVoice(patient, res, trimmed)
       );
     },
     [
@@ -278,10 +283,12 @@ export default function KioskPage() {
       startConfirmVoice,
     ]
   );
+  handleUtteranceRef.current = handleUtterance;
 
   const beginSessionForPatient = useCallback(
     (patient: PatientCard, viaScanner: boolean) => {
       stopRecRef.current?.();
+      activePatientRef.current = patient;
       setActivePatient(patient);
       setCardScanned(viaScanner);
       setCameraOpen(false);
@@ -326,7 +333,7 @@ export default function KioskPage() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!hasConsented || showConsent || step !== "idle") return;
+      if (!consentAccepted || showConsent || step !== "idle") return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       const now = Date.now();
@@ -343,7 +350,7 @@ export default function KioskPage() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleScannedCode, hasConsented, showConsent, step]);
+  }, [consentAccepted, handleScannedCode, showConsent, step]);
 
   useEffect(() => () => stopRecRef.current?.(), []);
 
@@ -370,6 +377,7 @@ export default function KioskPage() {
 
   const resetKiosk = () => {
     stopRecRef.current?.();
+    activePatientRef.current = null;
     setActivePatient(null);
     setStep("idle");
     setTranscript("");
@@ -381,8 +389,18 @@ export default function KioskPage() {
     clearNurseMessage();
   };
 
+  if (!hydrated) {
+    return (
+      <div className="max-w-xl mx-auto">
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">
+          Memuat SUARA-DAFTAR...
+        </div>
+      </div>
+    );
+  }
+
   // --- CONSENT SCREEN ---
-  if (!hasConsented || showConsent) {
+  if (!consentAccepted || showConsent) {
     return (
       <div className="max-w-xl mx-auto">
         <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
@@ -469,8 +487,11 @@ export default function KioskPage() {
 
           <button
             type="button"
-            disabled={!hasConsented}
-            onClick={() => setShowConsent(false)}
+            disabled={!canAcceptConsent}
+            onClick={() => {
+              acceptConsent();
+              setShowConsent(false);
+            }}
             className="w-full py-3.5 px-5 rounded-xl font-semibold text-sm bg-[#0f2d5e] text-white hover:bg-[#173d7a] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             Setuju &amp; Lanjutkan

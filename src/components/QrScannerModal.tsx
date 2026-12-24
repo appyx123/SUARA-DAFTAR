@@ -15,6 +15,9 @@ export function QrCameraScanner({
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onDetectedRef = useRef(onDetected);
+  onDetectedRef.current = onDetected;
+  const lastCodeRef = useRef<{ code: string; at: number }>({ code: "", at: 0 });
   const [error, setError] = useState<string>("");
 
   useEffect(() => {
@@ -78,8 +81,14 @@ export function QrCameraScanner({
             }
           }
           if (raw) {
-            onDetected(raw);
-            return;
+            const now = Date.now();
+            if (
+              raw !== lastCodeRef.current.code ||
+              now - lastCodeRef.current.at > 1800
+            ) {
+              lastCodeRef.current = { code: raw, at: now };
+              onDetectedRef.current(raw);
+            }
           }
           rafId = requestAnimationFrame(tick);
         };
@@ -96,7 +105,7 @@ export function QrCameraScanner({
       cancelAnimationFrame(rafId);
       if (stream) stream.getTracks().forEach((t) => t.stop());
     };
-  }, [onDetected]);
+  }, []);
 
   return (
     <div className="rounded-2xl border-2 border-[#0a2a66] bg-[#0a1f44] text-white p-4 space-y-3">

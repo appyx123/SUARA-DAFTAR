@@ -24,6 +24,7 @@ export interface AccessibilitySettings {
 
 export interface PersistedPayload {
   consentGiven: [boolean, boolean];
+  consentAccepted: boolean;
   accessibility: AccessibilitySettings;
   tickets: TriageTicket[];
   counters: Record<Priority, number>;
@@ -36,6 +37,7 @@ export interface AppState extends PersistedPayload {
   hydrated: boolean;
   hydrate: () => void;
   setConsentItem: (index: 0 | 1, val: boolean) => void;
+  acceptConsent: () => void;
   setProfile: (profile: AccessibilityProfile) => void;
   toggleLargeText: () => void;
   toggleSpeechRate: () => void;
@@ -82,6 +84,7 @@ export function profileToSettings(
 
 const DEFAULT_PERSISTED: PersistedPayload = {
   consentGiven: [false, false],
+  consentAccepted: false,
   accessibility: profileToSettings("Lansia"),
   tickets: [],
   counters: { R: 0, P: 0, S: 0 },
@@ -105,6 +108,7 @@ function saveAndBroadcast(state: PersistedPayload) {
   if (typeof window === "undefined") return;
   const payload: PersistedPayload = {
     consentGiven: state.consentGiven,
+    consentAccepted: state.consentAccepted,
     accessibility: state.accessibility,
     tickets: state.tickets,
     counters: state.counters,
@@ -147,8 +151,13 @@ export const useSuaraDaftarStore = create<AppState>((set, get) => ({
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<PersistedPayload>;
+        const cg = parsed.consentGiven ?? DEFAULT_PERSISTED.consentGiven;
         set({
-          consentGiven: parsed.consentGiven ?? DEFAULT_PERSISTED.consentGiven,
+          consentGiven: cg,
+          consentAccepted:
+            typeof parsed.consentAccepted === "boolean"
+              ? parsed.consentAccepted
+              : Boolean(cg[0] && cg[1]),
           accessibility: parsed.accessibility ?? DEFAULT_PERSISTED.accessibility,
           tickets: parsed.tickets ?? [],
           counters: parsed.counters ?? { R: 0, P: 0, S: 0 },
@@ -183,8 +192,19 @@ export const useSuaraDaftarStore = create<AppState>((set, get) => ({
       boolean,
     ];
     next[index] = val;
-    set({ consentGiven: next });
+    set({
+      consentGiven: next,
+      consentAccepted: next[0] && next[1] ? get().consentAccepted : false,
+    });
     saveAndBroadcast(get());
+  },
+
+  acceptConsent: () => {
+    const cg = get().consentGiven;
+    if (cg[0] && cg[1]) {
+      set({ consentAccepted: true });
+      saveAndBroadcast(get());
+    }
   },
 
   setProfile: (profile) => {
@@ -259,7 +279,9 @@ export const useSuaraDaftarStore = create<AppState>((set, get) => ({
             ...t,
             priority: "S" as Priority,
             poli: "IGD / Ruang Triase Darurat",
-            nurseOverride: true,
+            nurseOverride:
+              t.suggestedPriority !== "S" ||
+              t.suggestedPoli !== "IGD / Ruang Triase Darurat",
             status: "Prioritas dinaikkan" as TicketStatus,
           }
         : t

@@ -32,15 +32,19 @@ function HighlightedTranscript({ ticket }: { ticket: TriageTicket }) {
 
   if (terms.length === 0) return <span>{ticket.transcript}</span>;
 
-  const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+  const patternFromTerm = (term: string) =>
+    term
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/\s+/g, "['’]?\\s+") + "['’]?";
+  const regex = new RegExp(`(${terms.map(patternFromTerm).join("|")})`, "gi");
   const parts = ticket.transcript.split(regex);
 
   return (
     <span>
       {parts.map((part, idx) => {
+        const cleanPart = part.replace(/['’]/g, "").toLowerCase();
         const matched = ticket.matchedTokens.find(
-          (tk) => tk.matchedTerm.toLowerCase() === part.toLowerCase()
+          (tk) => tk.matchedTerm.toLowerCase() === cleanPart
         );
         if (!matched) return <React.Fragment key={idx}>{part}</React.Fragment>;
         return (
