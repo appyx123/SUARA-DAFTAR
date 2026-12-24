@@ -1,0 +1,10 @@
+{
+  "name": "SUARA-DAFTAR — Pendaftaran Suara Inklusif Puskesmas",
+  "short_name": "SUARA-DAFTAR",
+  "description": "Sistem pendaftaran berbasis suara dengan leksikon bahasa daerah Bugis & Makassar serta skrining tanda bahaya untuk layanan kesehatan primer.",
+  "start_url": "/kiosk",
+  "display": "standalone",
+  "background_color": "#EEF2F9",
+  "theme_color": "#0A2A66",
+  "lang": "id"
+}

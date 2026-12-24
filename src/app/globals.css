@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --sd-bg: #f8fafc;
+  --sd-surface: #ffffff;
+  --sd-navy: #0f2d5e;
+  --sd-navy-hover: #173d7a;
+  --sd-text: #0f172a;
+  --sd-muted: #64748b;
+  --sd-border: #e2e8f0;
+}
+
+html {
+  font-size: 16px;
+  transition: font-size 150ms ease;
+}
+
+html.sd-large-text {
+  font-size: 19px;
+}
+
+body {
+  background-color: var(--sd-bg);
+  color: var(--sd-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes mic-ring {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.5;
+  }
+  75% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+.animate-mic-ring {
+  animation: mic-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
