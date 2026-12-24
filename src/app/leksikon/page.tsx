@@ -85,7 +85,7 @@ export default function LexiconPage() {
             Leksikon Bugis &amp; Makassar
           </h1>
           <p className="hidden sm:block text-sm text-slate-500 mt-0.5 max-w-2xl">
-            Entri Bugis awal masih berstatus belum diverifikasi penutur asli; kata Makassar siap ditambahkan bersama penutur asli atau kamus.
+            Entri awal Bugis dan Makassar (3 konsep dasar) masih berstatus belum diverifikasi penutur asli dan siap dilengkapi bersama penutur asli atau kamus.
           </p>
         </div>
         <div className="flex gap-2">

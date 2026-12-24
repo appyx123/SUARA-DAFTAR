@@ -383,9 +383,18 @@ export default function NurseDashboardPage() {
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {activeTicket.matchedTokens.length > 0 ? (
-                    activeTicket.matchedTokens.map((tok, i) => (
-                      <span
-                        key={`${tok.conceptId}-${i}`}
+                    activeTicket.matchedTokens
+                      .filter(
+                        (tok, i, arr) =>
+                          arr.findIndex(
+                            (t) =>
+                              t.conceptId === tok.conceptId &&
+                              t.language === tok.language
+                          ) === i
+                      )
+                      .map((tok, i) => (
+                        <span
+                          key={`${tok.conceptId}-${i}`}
                         className={cn(
                           "text-xs px-2.5 py-1 rounded-md font-medium border",
                           tok.isRedFlag

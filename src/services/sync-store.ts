@@ -163,7 +163,12 @@ export const useSuaraDaftarStore = create<AppState>((set, get) => ({
           counters: parsed.counters ?? { R: 0, P: 0, S: 0 },
           lexicon:
             parsed.lexicon && parsed.lexicon.length > 0
-              ? parsed.lexicon
+              ? [
+                  ...parsed.lexicon,
+                  ...INITIAL_REGIONAL_LEXICON.filter(
+                    (seed) => !parsed.lexicon!.some((x) => x.id === seed.id)
+                  ),
+                ]
               : INITIAL_REGIONAL_LEXICON,
           activeNurseMessage: parsed.activeNurseMessage ?? null,
           lastCalledTicketId: parsed.lastCalledTicketId ?? null,

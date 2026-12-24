@@ -313,18 +313,43 @@ const BUGIS_SEED_MAP: Record<string, string[]> = {
   "r-napas": ["sesse nappase", "sesek napase", "sesse napas"],
 };
 
-export const INITIAL_REGIONAL_LEXICON: RegionalLexiconEntry[] = Object.entries(
-  BUGIS_SEED_MAP
-).flatMap(([conceptId, terms]) =>
-  terms.map((term, idx) => ({
-    id: `seed-bugis-${conceptId}-${idx}`,
-    conceptId,
-    language: "Bugis" as const,
-    term,
-    verified: false,
-    source: "daftar awal dari pengguna, belum diverifikasi penutur asli",
-  }))
-);
+/**
+ * Entri dasar bahasa Makassar (daftar awal, BELUM diverifikasi penutur asli).
+ * Kata dasar: demam = bambang/bangbang, perut = battang, sakit = pakrisik,
+ * kepala = ulu. Frasa "pakrisik ulu" dan "pakrisik battang" disusun dari kata
+ * dasar tersebut (pola contoh kamus: "Pakrisiki battanna" = dia sakit perut).
+ */
+const MAKASSAR_SEED_MAP: Record<string, string[]> = {
+  kepala: ["pakrisik ulu"],
+  demam: ["bambang", "bangbang"],
+  perut: ["pakrisik battang"],
+};
+
+const MAKASSAR_SOURCE =
+  "kamus Makassar-Indonesia (blog idholontara; Wiktionary untuk 'ulu'), belum diverifikasi penutur asli";
+
+export const INITIAL_REGIONAL_LEXICON: RegionalLexiconEntry[] = [
+  ...Object.entries(BUGIS_SEED_MAP).flatMap(([conceptId, terms]) =>
+    terms.map((term, idx) => ({
+      id: `seed-bugis-${conceptId}-${idx}`,
+      conceptId,
+      language: "Bugis" as const,
+      term,
+      verified: false,
+      source: "daftar awal dari pengguna, belum diverifikasi penutur asli",
+    }))
+  ),
+  ...Object.entries(MAKASSAR_SEED_MAP).flatMap(([conceptId, terms]) =>
+    terms.map((term, idx) => ({
+      id: `seed-makassar-${conceptId}-${idx}`,
+      conceptId,
+      language: "Makassar" as const,
+      term,
+      verified: false,
+      source: MAKASSAR_SOURCE,
+    }))
+  ),
+];
 
 export const YES_NO_VOCAB: YesNoVocabulary = {
   yes: ["ya", "iya", "benar", "betul", "iye", "iyo"],

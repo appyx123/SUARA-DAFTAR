@@ -57,4 +57,28 @@ describe("SUARA-DAFTAR Rule-Based Triage Engine", () => {
     expect(parseYesNoVoice("Tania")).toBe("no");
     expect(parseYesNoVoice("mungkin nanti")).toBeNull();
   });
+
+  it("recognises Makassar seed terms (kepala, demam, perut)", () => {
+    const res = analyzeComplaint("Bambang ka, pakrisik ulu ku sejak kemarin", {
+      patientAge: 68,
+    });
+    expect(res).not.toBeNull();
+    expect(res?.detectedLanguages).toContain("Makassar");
+    expect(res?.keywords).toEqual(
+      expect.arrayContaining(["Sakit kepala", "Demam"])
+    );
+    expect(res?.poli).toBe("Poli Lansia");
+    expect(res?.priority).toBe("P");
+    const perut = analyzeComplaint("Pakrisik battang", { patientAge: 30 });
+    expect(perut?.detectedLanguages).toContain("Makassar");
+    expect(perut?.keywords).toContain("Nyeri perut");
+  });
+
+  it("does not duplicate red-flag concepts in matched tokens", () => {
+    const res = analyzeComplaint("Dada terasa ditindih dan menjalar ke lengan", {
+      patientAge: null,
+    });
+    const ids = res?.matchedTokens.map((t) => t.conceptId) ?? [];
+    expect(new Set(ids).size).toBe(ids.length);
+  });
 });
