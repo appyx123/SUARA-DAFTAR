@@ -508,7 +508,7 @@ export default function KioskPage() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium sm:max-w-sm"
+          className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium sm:max-w-sm"
         >
           {toast}
         </div>
@@ -537,66 +537,62 @@ export default function KioskPage() {
         </div>
       )}
 
-      {/* Minimal Step Progress + Profile selector */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-          {STEPS.map((s, idx) => (
-            <li key={s.key} className="flex items-center gap-2">
-              <span
-                className={cn(
-                  "font-medium",
-                  idx === currentStepIdx
-                    ? "text-[#0f2d5e] font-semibold"
-                    : idx < currentStepIdx
-                      ? "text-emerald-700"
-                      : "text-slate-400"
-                )}
-              >
-                {s.label}
-              </span>
-              {idx < STEPS.length - 1 && (
-                <span className="text-slate-300">/</span>
-              )}
-            </li>
-          ))}
-        </ol>
-
-        <div className="flex items-center justify-between sm:justify-end gap-2 text-xs">
-          <select
-            aria-label="Profil aksesibilitas"
-            value={accessibility.profile}
-            onChange={(e) =>
-              setProfile(e.target.value as (typeof ACCESSIBILITY_PROFILES)[number])
-            }
-            className="flex-1 sm:flex-none rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
-          >
-            {ACCESSIBILITY_PROFILES.map((prof) => (
-              <option key={prof} value={prof}>
-                Profil: {prof}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={() => setShowConsent(true)}
-            className="text-slate-500 hover:text-slate-900 underline cursor-pointer"
-          >
-            Privasi
-          </button>
+      {/* Clean Step Progress + Profile selector */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#0f2d5e]">
+            Langkah {currentStepIdx + 1} dari {STEPS.length} ·{" "}
+            <span className="text-slate-500 font-normal">
+              {STEPS[currentStepIdx]?.label.replace(/^\d+\.\s*/, "")}
+            </span>
+          </span>
+          <div className="flex items-center gap-2 text-xs">
+            <select
+              aria-label="Profil aksesibilitas"
+              value={accessibility.profile}
+              onChange={(e) =>
+                setProfile(
+                  e.target.value as (typeof ACCESSIBILITY_PROFILES)[number]
+                )
+              }
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+            >
+              {ACCESSIBILITY_PROFILES.map((prof) => (
+                <option key={prof} value={prof}>
+                  {prof}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => setShowConsent(true)}
+              className="hidden sm:inline text-slate-500 hover:text-slate-900 underline cursor-pointer"
+            >
+              Privasi
+            </button>
+          </div>
+        </div>
+        <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+          <div
+            className="h-full bg-[#0f2d5e] rounded-full transition-all duration-300"
+            style={{
+              width: `${((currentStepIdx + 1) / STEPS.length) * 100}%`,
+            }}
+          />
         </div>
       </div>
 
       {/* Main Kiosk Surface */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-8 space-y-6">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 space-y-6">
         {/* STEP 1: CARD SCAN */}
         {step === "idle" && (
           <>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                 Pindai Kartu Berobat
               </h1>
-              <p className="text-sm text-slate-600">
-                Arahkan QR kartu ke kamera atau tempelkan ke pemindai barcode USB. Anda tidak perlu menyebutkan NIK.
+              <p className="text-sm text-slate-500 leading-relaxed">
+                Arahkan QR kartu ke kamera, atau pilih kartu simulasi di bawah.
               </p>
             </div>
 
@@ -604,7 +600,7 @@ export default function KioskPage() {
               <button
                 type="button"
                 onClick={() => setCameraOpen((v) => !v)}
-                className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0f2d5e] text-white font-semibold text-sm hover:bg-[#173d7a] transition-colors cursor-pointer"
+                className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#0f2d5e] text-white font-semibold text-sm hover:bg-[#173d7a] transition-colors cursor-pointer"
               >
                 <Camera className="w-4 h-4" />
                 {cameraOpen ? "Tutup Kamera" : "Buka Pemindai QR"}
@@ -612,10 +608,10 @@ export default function KioskPage() {
               <button
                 type="button"
                 onClick={() => setShowQrDemo((v) => !v)}
-                className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors cursor-pointer"
+                className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-200 text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 <QrCode className="w-4 h-4" />
-                {showQrDemo ? "Sembunyikan QR Contoh" : "Lihat QR Contoh"}
+                {showQrDemo ? "Sembunyikan QR Contoh" : "QR Contoh"}
               </button>
             </div>
 
@@ -628,9 +624,9 @@ export default function KioskPage() {
 
             {showQrDemo && <DemoQrCardsGrid />}
 
-            <div className="pt-4 border-t border-slate-100 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Atau Mulai Langsung dengan Kartu Simulasi (1 Klik)
+            <div className="pt-4 border-t border-slate-100 space-y-2.5">
+              <p className="text-xs font-semibold text-slate-500">
+                Kartu Simulasi (1 Klik)
               </p>
               <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
                 {DEMO_PATIENTS.map((p) => (
@@ -638,18 +634,18 @@ export default function KioskPage() {
                     key={p.cardCode}
                     type="button"
                     onClick={() => beginSessionForPatient(p, false)}
-                    className="w-full text-left px-4 py-3.5 bg-white hover:bg-slate-50 flex items-center justify-between gap-4 transition-colors cursor-pointer"
+                    className="w-full text-left px-4 py-3.5 bg-white hover:bg-slate-50 flex items-center justify-between gap-3 transition-colors cursor-pointer"
                   >
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900 truncate">
                         {p.displayName}
                       </p>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        Inisial {p.initials} · {p.age} tahun · {p.cardCode}
+                        {p.initials} · {p.age} th
                       </p>
                     </div>
-                    <span className="text-xs font-semibold text-[#0f2d5e]">
-                      Pilih →
+                    <span className="text-xs font-semibold text-[#0f2d5e] shrink-0">
+                      Mulai →
                     </span>
                   </button>
                 ))}
@@ -933,14 +929,14 @@ export default function KioskPage() {
         )}
 
         {/* Dignified, always-accessible Staff Call footer inside Kiosk */}
-        <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span className="text-xs text-slate-500">
-            Kesulitan mendaftar atau butuh bantuan langsung?
+        <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+          <span className="hidden sm:inline text-xs text-slate-500">
+            Butuh bantuan langsung dari petugas?
           </span>
           <button
             type="button"
             onClick={handleCallStaff}
-            className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 font-semibold text-xs transition-colors cursor-pointer shrink-0"
+            className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg border border-red-200 bg-red-50/50 sm:bg-transparent text-red-700 hover:bg-red-50 font-semibold text-xs transition-colors cursor-pointer shrink-0"
           >
             <PhoneCall className="w-3.5 h-3.5" /> Panggil Petugas
           </button>

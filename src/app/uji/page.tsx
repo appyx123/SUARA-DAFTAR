@@ -95,12 +95,12 @@ export default function TestAndEvalPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Uji Skenario &amp; Metrik Evaluasi
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            Uji Skenario
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5 max-w-2xl">
+          <p className="hidden sm:block text-sm text-slate-500 mt-0.5 max-w-2xl">
             Verifikasi 16 kalimat uji Lampiran 1 terhadap mesin pencocokan berbasis aturan (uji logika pada teks, bukan akurasi ucapan lapangan).
           </p>
         </div>
@@ -108,7 +108,7 @@ export default function TestAndEvalPage() {
         <button
           type="button"
           onClick={handleRun}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0f2d5e] text-white font-semibold text-sm hover:bg-[#173d7a] cursor-pointer"
+          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0f2d5e] text-white font-semibold text-sm hover:bg-[#173d7a] cursor-pointer"
         >
           <Play className="w-4 h-4" /> Jalankan 16 Skenario
         </button>

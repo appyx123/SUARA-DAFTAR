@@ -23,6 +23,7 @@ export default function LexiconPage() {
 
   const [search, setSearch] = useState("");
   const [langFilter, setLangFilter] = useState<"ALL" | Language>("ALL");
+  const [showAddMobile, setShowAddMobile] = useState(false);
   const [toast, setToast] = useState("");
 
   const notify = (msg: string) => {
@@ -73,34 +74,47 @@ export default function LexiconPage() {
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium sm:max-w-sm">
+        <div className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium sm:max-w-sm">
           {toast}
         </div>
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
             Leksikon Bugis &amp; Makassar
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5 max-w-2xl">
+          <p className="hidden sm:block text-sm text-slate-500 mt-0.5 max-w-2xl">
             Entri Bugis awal masih berstatus belum diverifikasi penutur asli; kata Makassar siap ditambahkan bersama penutur asli atau kamus.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleExportJson}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
-        >
-          <Download className="w-3.5 h-3.5" /> Ekspor JSON
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAddMobile((v) => !v)}
+            className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0f2d5e] text-white text-xs font-semibold cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            {showAddMobile ? "Tutup Form" : "Tambah Kata"}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportJson}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" /> JSON
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Form */}
+        {/* Form (collapsible on mobile so list is immediately clean) */}
         <form
           onSubmit={handleAdd}
-          className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 space-y-4"
+          className={cn(
+            "lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 space-y-4",
+            !showAddMobile && "hidden lg:block"
+          )}
         >
           <h2 className="text-sm font-bold text-slate-900">
             Tambah Padanan Kata Daerah

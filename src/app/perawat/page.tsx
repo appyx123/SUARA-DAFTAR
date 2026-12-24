@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   AlertTriangle,
+  ArrowLeft,
   BellRing,
   Check,
   Code2,
@@ -93,10 +94,10 @@ export default function NurseDashboardPage() {
 
   const [filterPri, setFilterPri] = useState<"ALL" | Priority>("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [selectedMsgId, setSelectedMsgId] = useState("");
   const [showFhir, setShowFhir] = useState(false);
   const [toast, setToast] = useState("");
-  const detailRef = useRef<HTMLDivElement | null>(null);
 
   const sortedTickets = useMemo(
     () => sortTicketsByPriority(tickets),
@@ -153,18 +154,18 @@ export default function NurseDashboardPage() {
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium sm:max-w-sm">
+        <div className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium sm:max-w-sm">
           {toast}
         </div>
       )}
 
       {/* Page Heading */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Dasbor Perawat Triase
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            Dasbor Perawat
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="hidden sm:block text-sm text-slate-500 mt-0.5">
             Verifikasi keluhan, ubah poli, atau panggil pasien berdasarkan prioritas.
           </p>
         </div>
@@ -175,11 +176,12 @@ export default function NurseDashboardPage() {
             onClick={() => {
               playEmergencyAlarm();
               setSelectedId(unverifiedRedFlags[0].id);
+              setMobileDetailOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 cursor-pointer"
           >
             <BellRing className="w-4 h-4" />
-            {unverifiedRedFlags.length} Tanda Bahaya Menunggu
+            {unverifiedRedFlags.length} Tanda Bahaya
           </button>
         )}
       </div>
@@ -238,8 +240,13 @@ export default function NurseDashboardPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* LEFT: Clean Queue List */}
-          <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          {/* LEFT: Clean Queue List (hidden on mobile when inspecting detail) */}
+          <div
+            className={cn(
+              "lg:col-span-6 bg-white rounded-2xl border border-slate-200 overflow-hidden",
+              mobileDetailOpen && "hidden lg:block"
+            )}
+          >
             <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Antrean ({filteredTickets.length})
@@ -279,40 +286,31 @@ export default function NurseDashboardPage() {
                     type="button"
                     onClick={() => {
                       setSelectedId(t.id);
-                      if (window.innerWidth < 1024) {
-                        setTimeout(
-                          () =>
-                            detailRef.current?.scrollIntoView({
-                              behavior: "smooth",
-                              block: "start",
-                            }),
-                          50
-                        );
-                      }
+                      setMobileDetailOpen(true);
                     }}
                     className={cn(
-                      "w-full text-left px-4 py-3.5 transition-colors cursor-pointer border-l-3",
+                      "w-full text-left px-4 py-4 transition-colors cursor-pointer border-l-3",
                       isSelected
                         ? "bg-slate-50 border-l-[#0f2d5e]"
                         : "bg-white border-l-transparent hover:bg-slate-50/70"
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         <PriorityDot priority={t.priority} />
                         <span className="font-bold text-sm text-slate-900 tabular-nums">
                           {t.code}
                         </span>
-                        <span className="text-sm text-slate-700">
+                        <span className="text-sm text-slate-700 truncate">
                           {t.patientInitials} ({t.patientAge} th)
                         </span>
                       </div>
-                      <span className="text-xs text-slate-500 tabular-nums">
+                      <span className="text-xs text-slate-400 tabular-nums shrink-0">
                         {t.timeLabel}
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-600 mt-1.5 line-clamp-1">
+                    <p className="text-sm text-slate-600 mt-1.5 line-clamp-1">
                       &ldquo;{t.transcript}&rdquo;
                     </p>
 
@@ -328,12 +326,21 @@ export default function NurseDashboardPage() {
             </div>
           </div>
 
-          {/* RIGHT: Clean Detail Inspector */}
+          {/* RIGHT: Clean Detail Inspector (full-screen master-detail on mobile) */}
           {activeTicket && (
             <div
-              ref={detailRef}
-              className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-5 lg:sticky lg:top-20"
+              className={cn(
+                "lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5 lg:sticky lg:top-20",
+                !mobileDetailOpen && "hidden lg:block"
+              )}
             >
+              <button
+                type="button"
+                onClick={() => setMobileDetailOpen(false)}
+                className="lg:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f2d5e] pb-2 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" /> Kembali ke Daftar Antrean
+              </button>
               <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
                 <div>
                   <div className="flex items-center gap-2">

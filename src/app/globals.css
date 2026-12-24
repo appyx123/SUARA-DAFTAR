@@ -16,7 +16,13 @@ html {
 }
 
 html.sd-large-text {
-  font-size: 19px;
+  font-size: 17.5px;
+}
+
+@media (min-width: 640px) {
+  html.sd-large-text {
+    font-size: 19px;
+  }
 }
 
 body {
